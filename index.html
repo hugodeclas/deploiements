@@ -149,7 +149,7 @@ async function sync(force){
     const D=(await all(TD)).map(dR);await wait(220);const m={};D.forEach(d=>m[d.rid]=d.id);const E=(await all(TE)).map(r=>eR(r,m));await wait(220);const W=(await all(TS)).map(r=>sR(r,m));
     const mix=(R,k)=>{const keep=S[k].filter(o=>o._d);return[...R.filter(r=>!keep.some(o=>o.id===r.id)&&!gone.some(g=>g.rid===r.rid)),...keep]};
     let refs=S.refs;if(force||!refs.length||Date.now()-(cfg.refs||0)>864e5){await wait(220);try{refs=(await all(TR)).map(r=>({title:r.fields.Titre||'',type:r.fields.Type||'',phase:r.fields.Rubrique||'',ord:r.fields.Ordre||0,text:r.fields.Contenu||'',mail:r.fields.Mail||'',who:r.fields.Acteur||''})).sort((a,b)=>a.ord-b.ord);cfg.refs=Date.now()}catch(e){if(e.status!==403&&e.status!==404)throw e}}
-    S={deps:mix(D,'deps'),steps:mix(E,'steps'),suivi:mix(W,'suivi'),refs};cfg.last=Date.now();save();if(document.activeElement?.id!=='mq')draw();st('ok');
+    S={deps:mix(D,'deps'),steps:mix(E,'steps'),suivi:mix(W,'suivi'),refs};cfg.last=Date.now();save();fixAll();if(document.activeElement?.id!=='mq')draw();st('ok');
   }catch(e){st('err',e.status===401||e.status===403?'Jeton refusé':e.status===404||e.status===422?'Base introuvable':navigator.onLine===false?'Hors ligne':'Synchro impossible')}
   busy=0;if(more){more=0;later()}}
 const later=()=>{clearTimeout(tm);tm=setTimeout(sync,700)};
@@ -391,7 +391,9 @@ const opt=(L,v)=>L.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option va
 const show=(h,fn)=>{$('#dlg').innerHTML='<form>'+h+'</form>';$('#dlg form').onsubmit=x=>{x.preventDefault();fn()};if(!$('#dlg').open)$('#dlg').showModal()},shut=()=>$('#dlg').close();
 const val=i=>$('#'+i).value.trim(),end=del=>`<div class="acts"><button class="btn go">Enregistrer</button><button type="button" class="btn" data-a="shut">Fermer</button>${del?'<button type="button" class="btn del" data-a="del">Supprimer</button>':''}</div>`;
 let del=null;
-function resort(id){const L=of(id),I=L.map((e,i)=>e.date?i:-1).filter(i=>i>=0),D=I.map(i=>L[i]).sort((a,b)=>a.date.localeCompare(b.date)||(a.slot==='Après-midi')-(b.slot==='Après-midi')||a.ord-b.ord),N=L.slice();I.forEach((i,k)=>N[i]={...D[k],phase:L[i].phase});let c=0;N.forEach((e,i)=>{const o=(i+1)*10,x=S.steps.find(y=>y.id===e.id);if(x.ord!==o||x.phase!==e.phase){Object.assign(x,{ord:o,phase:e.phase,_d:nid()});c++}});if(c){save();draw();later()}return c}
+function resort(id){const c=reord(id);if(c){save();draw();later()}return c}
+function fixAll(){const c=deps().reduce((n,d)=>n+reord(d.id),0);if(c){save();later()}return c}
+function reord(id){const L=of(id),I=L.map((e,i)=>e.date?i:-1).filter(i=>i>=0),D=I.map(i=>L[i]).sort((a,b)=>a.date.localeCompare(b.date)||(a.slot==='Après-midi')-(b.slot==='Après-midi')||a.ord-b.ord),N=L.slice();I.forEach((i,k)=>N[i]={...D[k],phase:L[i].phase});let c=0;N.forEach((e,i)=>{const o=(i+1)*10,x=S.steps.find(y=>y.id===e.id);if(x.ord!==o||x.phase!==e.phase){Object.assign(x,{ord:o,phase:e.phase,_d:nid()});c++}});return c}
 function stepForm(e,foc){const neu=!e;if(neu&&!S.deps.length)return depForm();
   e=e||{id:nid(),name:'',dep:cur||live()[0]?.id||S.deps[0].id,phase:PH[3],date:'',slot:'',done:false,wait:'',notes:'',src:'Ajout'};
   const P0=pts(e),txt=P0.map(p=>p.t).join('\n');
@@ -461,7 +463,7 @@ document.addEventListener('click',x=>{const b=x.target.closest('button');if(!b)r
   else if(D.a==='copy')clip(report(dep(cur)),'Copié, tu peux le coller dans Teams')});
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))shut()});
 let day=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(day!==today()){day=today();draw()}sync()}});addEventListener('online',()=>sync());
-draw();sync();
+fixAll();draw();sync();
 if(!window.SEED&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
