@@ -165,7 +165,7 @@ const clients=L=>{const M=new Map();L.forEach(d=>{if(!M.has(kn(d)))M.set(kn(d),p
 const col=id=>{const d=dep(id),N=[...new Set(deps().map(kn))];return COL[Math.max(0,d?N.indexOf(kn(d)):0)%COL.length]};
 const of=id=>S.steps.filter(e=>e.dep===id).sort((a,b)=>PH.indexOf(a.phase)-PH.indexOf(b.phase)||a.ord-b.ord||(a.date||'9').localeCompare(b.date||'9'));
 const live=()=>deps().filter(d=>d.status!=='Terminé'),title=d=>d?d.name+(d.scope?', '+d.scope:''):'Sans client';
-const bydate=(a,b)=>a.date.localeCompare(b.date)||CR.indexOf(a.slot)-CR.indexOf(b.slot);
+const SRK=x=>x==='Matin'?0:x==='Après-midi'?2:1,bydate=(a,b)=>a.date.localeCompare(b.date)||SRK(a.slot)-SRK(b.slot)||(a.ord||0)-(b.ord||0);
 function state(e){ // ok, wt (en attente), ck (à confirmer), up (daté), no (sans date)
   if(e.done)return'ok';if(e.wait)return'wt';if(e.date)return e.date<today()?'ck':'up';
   const L=of(e.dep),i=L.findIndex(x=>x.id===e.id);const up=x=>!x.done&&x.date>=today(),n=L.slice(i+1).find(x=>x.done||x.date);
