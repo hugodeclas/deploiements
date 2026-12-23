@@ -1,6 +1,6 @@
 // Mes déploiements — permet d'ouvrir l'appli sans réseau.
 // Stratégie « réseau d'abord » : en ligne on a toujours la dernière version, hors ligne la copie gardée.
-const CACHE = "deploi-v32";
+const CACHE = "deploi-v33";
 const SHELL = ["./", "./index.html", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {
